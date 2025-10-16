@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Diagrama de Classes UML - Finanças</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f6fa;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        padding: 40px;
+    }
+
+    .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 50px;
+        position: relative;
+    }
+
+    .class-box {
+        border: 2px solid #2f3640;
+        border-radius: 10px;
+        background: purple;
+        width: 220px;
+        text-align: center;
+        box-shadow: 3px 3px 10px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .class-box:hover {
+        transform: scale(1.05);
+    }
+
+    .class-title {
+        background: #2f3640;
+        color: white;
+        font-weight: bold;
+        padding: 8px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+
+    .class-content {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .line {
+        position: absolute;
+        border-top: 2px dashed #718093;
+        width: 150px;
+    }
+
+    .arrow::after {
+        content: "▶";
+        position: absolute;
+        right: -10px;
+        top: -8px;
+        color: #718093;
+    }
+
+    footer {
+        font-size: 13px;
+        color: #555;
+    }
+</style>
+</head>
+<body>
+<h2>Diagrama de Classes - Sistema de Finanças</h2>
+
+<div class="diagram">
+    <div class="class-box" id="repo">
+        <div class="class-title">«Interface»<br>IRepository&lt;T&gt;</div>
+        <div class="class-content">
+            + salvar(T item)<br>
+            + buscarPorId(id: int): T<br>
+            + buscarTodos(): List&lt;T&gt;
+        </div>
+    </div>
+
+    <div class="class-box" id="sqlite">
+        <div class="class-title">SqliteRepository</div>
+        <div class="class-content">
+            - dbHelper: DatabaseHelper<br><br>
+            + salvar(item: T)<br>
+            + buscarPorId(id: int)<br>
+            + buscarTodos()
+        </div>
+    </div>
+
+    <div class="class-box" id="transacao">
+        <div class="class-title">Transacao</div>
+        <div class="class-content">
+            - id: int<br>
+            - descricao: string<br>
+            - valor: float<br>
+            - data: Date<br><br>
+            + validar(): bool
+        </div>
+    </div>
+
+    <div class="class-box" id="gerenciador">
+        <div class="class-title">GerenciadorFinancas</div>
+        <div class="class-content">
+            - repo: IRepository&lt;Transacao&gt;<br><br>
+            + calcularSaldo(): float<br>
+            + filtrarPorData(inicio, fim): List&lt;Transacao&gt;
+        </div>
+    </div>
+</div>
+
+<footer>💡 Clique nas classes para destacar relações</footer>
+
+<script>
+    // Script simples para destacar relações
+    const boxes = document.querySelectorAll('.class-box');
+    boxes.forEach(box => {
+        box.addEventListener('click', () => {
+            boxes.forEach(b => b.style.borderColor = '#2f3640');
+            box.style.borderColor = '#0097e6';
+        });
+    });
+</script>
+
+</body>
+</html>

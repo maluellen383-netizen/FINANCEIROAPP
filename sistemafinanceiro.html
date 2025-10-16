@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sistema Financeiro</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f4f4f4;
+      color: #333;
+    }
+
+    h1, h2 {
+      color: #2c3e50;
+    }
+
+    section {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 6px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select, button {
+      display: block;
+      margin: 10px 0;
+      padding: 10px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+
+    #mensagem-validacao {
+      color: red;
+      margin-top: 10px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    ul li {
+      padding: 8px;
+      border-bottom: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Sistema Financeiro</h1>
+
+  <section>
+    <h2>Gerenciar Transação</h2>
+    <form id="form-transacao">
+      <input type="text" id="descricao" placeholder="Descrição" required />
+      <input type="number" id="valor" placeholder="Valor (R$)" required />
+      <select id="categoria" required>
+        <option value="">Selecione a categoria</option>
+        <option value="Alimentação">Alimentação</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Lazer">Lazer</option>
+      </select>
+      <button type="submit">Salvar Transação</button>
+    </form>
+    <div id="mensagem-validacao"></div>
+  </section>
+
+  <section>
+    <h2>Gerenciar Categoria</h2>
+    <button onclick="alert('Funcionalidade ainda não implementada')">Gerenciar Categorias</button>
+  </section>
+
+  <section>
+    <h2>Dashboard</h2>
+    <p>Total de Transações: <span id="total-transacoes">0</span></p>
+    <p>Total em R$: <span id="total-valor">0.00</span></p>
+  </section>
+
+  <section>
+    <h2>Consultar Extrato</h2>
+    <input type="month" id="filtro-mes" />
+    <select id="filtro-categoria">
+      <option value="">Todas as Categorias</option>
+      <option value="Alimentação">Alimentação</option>
+      <option value="Transporte">Transporte</option>
+      <option value="Lazer">Lazer</option>
+    </select>
+    <input type="date" id="filtro-inicio" />
+    <input type="date" id="filtro-fim" />
+    <button onclick="aplicarFiltro()">Aplicar Filtro</button>
+    <ul id="lista-extrato"></ul>
+  </section>
+
+  <script>
+    let transacoes = [];
+
+    document.getElementById("form-transacao").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const descricao = document.getElementById("descricao").value.trim();
+      const valor = parseFloat(document.getElementById("valor").value);
+      const categoria = document.getElementById("categoria").value;
+      const msg = document.getElementById("mensagem-validacao");
+
+      // Validação (extends)
+      if (!descricao || !valor || !categoria) {
+        msg.textContent = "Todos os campos são obrigatórios.";
+        return;
+      }
+
+      if (valor <= 0) {
+        msg.textContent = "O valor deve ser maior que zero.";
+        return;
+      }
+
+      msg.textContent = "";
+
+      const transacao = {
+        descricao,
+        valor,
+        categoria,
+        data: new Date()
+      };
+
+      transacoes.push(transacao);
+      atualizarDashboard();
+      aplicarFiltro();
+      document.getElementById("form-transacao").reset();
+    });
+
+    function atualizarDashboard() {
+      const total = transacoes.reduce((soma, t) => soma + t.valor, 0);
+      document.getElementById("total-transacoes").textContent = transacoes.length;
+      document.getElementById("total-valor").textContent = total.toFixed(2);
+    }
+
+    function aplicarFiltro() {
+      const mesFiltro = document.getElementById("filtro-mes").value;
+      const catFiltro = document.getElementById("filtro-categoria").value;
+      const dataInicio = document.getElementById("filtro-inicio").value;
+      const dataFim = document.getElementById("filtro-fim").value;
+
+      let resultado = [...transacoes];
+
+      // include: aplicar filtro
+      if (mesFiltro) {
+        const [ano, mes] = mesFiltro.split("-");
+        resultado = resultado.filter(t => {
+          const d = new Date(t.data);
+          return d.getFullYear() === parseInt(ano) && (d.getMonth() + 1) === parseInt(mes);
+        });
+      }
+
+      if (catFiltro) {
+        resultado = resultado.filter(t => t.categoria === catFiltro);
+      }
+
+      if (dataInicio) {
+        const inicio = new Date(dataInicio);
+        resultado = resultado.filter(t => new Date(t.data) >= inicio);
+      }
+
+      if (dataFim) {
+        const fim = new Date(dataFim);
+        resultado = resultado.filter(t => new Date(t.data) <= fim);
+      }
+
+      exibirExtrato(resultado);
+    }
+
+    function exibirExtrato(lista) {
+      const ul = document.getElementById("lista-extrato");
+      ul.innerHTML = "";
+
+      if (lista.length === 0) {
+        ul.innerHTML = "<li>Nenhuma transação encontrada.</li>";
+        return;
+      }
+
+      lista.forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = `${new Date(t.data).toLocaleDateString()} - ${t.descricao} - R$ ${t.valor.toFixed(2)} - ${t.categoria}`;
+        ul.appendChild(li);
+      });
+    }
+  </script>
+
+</body>
+</html>

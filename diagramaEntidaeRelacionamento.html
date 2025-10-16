@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>DER - Sistema de Finanças</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f6fa;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px;
+    }
+
+    h2 {
+        color: #2f3640;
+        margin-bottom: 40px;
+    }
+
+    .der {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 120px;
+    }
+
+    .table-box {
+        border: 2px solid #2f3640;
+        border-radius: 10px;
+        background: white;
+        width: 240px;
+        box-shadow: 3px 3px 10px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+
+    .table-box:hover {
+        transform: scale(1.05);
+        border-color: #0097e6;
+    }
+
+    .table-title {
+        background: #2f3640;
+        color: white;
+        font-weight: bold;
+        padding: 8px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        text-align: center;
+    }
+
+    .table-content {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .pk { color: #e84118; font-weight: bold; }
+    .fk { color: #0097e6; font-weight: bold; }
+
+    .relation-line {
+        position: absolute;
+        top: 50%;
+        width: 120px;
+        border-top: 2px dashed #718093;
+    }
+
+    .relation-line::before {
+        content: "1";
+        position: absolute;
+        left: -20px;
+        top: -10px;
+        font-weight: bold;
+        color: #2f3640;
+    }
+
+    .relation-line::after {
+        content: "N";
+        position: absolute;
+        right: -20px;
+        top: -10px;
+        font-weight: bold;
+        color: #2f3640;
+    }
+
+    footer {
+        margin-top: 40px;
+        font-size: 13px;
+        color: #555;
+    }
+</style>
+</head>
+<body>
+
+<h2>Diagrama de Entidade-Relacionamento (DER)</h2>
+
+<div class="der">
+    <div class="table-box" id="categoria">
+        <div class="table-title">CATEGORIA</div>
+        <div class="table-content">
+            <div class="pk">id_categoria (PK)</div>
+            nome (TEXT, obrigatório)<br>
+            cor (TEXT, opcional - HEX)
+        </div>
+    </div>
+
+    <div class="relation-line"></div>
+
+    <div class="table-box" id="transacao">
+        <div class="table-title">TRANSACAO</div>
+        <div class="table-content">
+            <div class="pk">id_transacao (PK)</div>
+            <div class="fk">fk_categoria (FK → CATEGORIA.id_categoria)</div>
+            valor (REAL, obrigatório)<br>
+            descricao (TEXT)<br>
+            data (INTEGER - timestamp, obrigatório)<br>
+            tipo (TEXT, obrigatório: 'R'/'D')
+        </div>
+    </div>
+</div>
+
+<footer>💡 Relação: Uma <b>CATEGORIA</b> pode ter várias <b>TRANSACOES</b> (1:N)</footer>
+
+<script>
+    const tables = document.querySelectorAll('.table-box');
+    tables.forEach(t => {
+        t.addEventListener('click', () => {
+            tables.forEach(b => b.style.borderColor = '#2f3640');
+            t.style.borderColor = '#0097e6';
+        });
+    });
+</script>
+
+</body>
+</html>
